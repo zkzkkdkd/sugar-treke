@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Без сахара и Баланс — Трекер привычек, эмоций и самочувствия</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FDF8F6',
+                        beige: '#F9F1EE',
+                        surface: '#FFFFFF',
+                        blush: '#F9ECEF',
+                        roseAccent: '#D97B93',
+                        roseDeep: '#C5647D',
+                        sage: '#6B9E78',
+                        sageSoft: '#EAF3EC',
+                        lavender: '#7E8CE0',
+                        lavenderSoft: '#EEF0FB',
+                        peach: '#D98A6C',
+                        peachSoft: '#FBF0EB',
+                        ink: '#2B2523',
+                        muted: '#7A706D',
+                        borderSoft: '#F2E4E4',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F7EFEA;
+            color: #2B2523;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Мобильная оболочка по центру экрана */
+        .mobile-shell {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #FDF8F6;
+            padding-bottom: calc(92px + env(safe-area-inset-bottom, 16px));
+            box-shadow: 0 0 45px rgba(43, 37, 35, 0.05);
+        }
+
+        .ios-card {
+            background-color: #FFFFFF;
+            border: 1px solid #F2E4E4;
+            border-radius: 20px;
+            box-shadow: 0 4px 18px -6px rgba(43, 37, 35, 0.05);
+        }
+
+        .soft-input {
+            background-color: #F9F1EE;
+            border: 1px solid #EBDAD7;
+            border-radius: 13px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .soft-input:focus {
+            outline: none;
+            border-color: #D97B93;
+            box-shadow: 0 0 0 3px rgba(217, 123, 147, 0.16);
+        }
+
+        .btn-primary {
+            background-color: #D97B93;
+            color: #FFFFFF;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #C5647D;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.985);
+        }
+
+        .btn-secondary {
+            background-color: #F9ECEF;
+            color: #A64B63;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: #F3DCE1;
+        }
+
+        /* Кастомный слайдер стресса */
+        input[type="range"].stress-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(to right, #6B9E78 0%, #E2B86B 50%, #D98A6C 100%);
+            outline: none;
+        }
+
+        input[type="range"].stress-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 3px solid #D97B93;
+            box-shadow: 0 2px 6px rgba(43, 37, 35, 0.18);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"].stress-slider::-webkit-slider-thumb:active {
+            transform: scale(1.12);
+        }
+
+        /* Фиксированная нижняя навигация iOS Tab Bar */
+        .bottom-tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background-color: rgba(253, 248, 246, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-top: 1px solid #F2E4E4;
+            padding-bottom: env(safe-area-inset-bottom, 8px);
+            z-index: 40;
+        }
+
+        .tab-item {
+            color: #7A706D;
+            transition: color 0.18s ease;
+        }
+
+        .tab-item.active {
+            color: #D97B93;
+        }
+
+        /* Дыхательный круг 4-4-6 */
+        .breath-orb {
+            transition: transform 4s ease-in-out, background-color 1s ease;
+        }
+
+        .tab-panel {
+            animation: fadeIn 0.22s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blush selection:text-ink">
+
+    <!-- Системное уведомление (Toast) -->
+    <div id="statusToast" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-ink text-white text-xs font-medium shadow-lg transition-all duration-300 opacity-0 pointer-events-none max-w-[90vw] text-center">
+    </div>
+
+    <div class="mobile-shell relative">
+
+        <!-- Верхняя шапка приложения -->
+        <header class="px-5 pt-5 pb-3.5 flex items-center justify-between border-b border-borderSoft bg-cream/95 sticky top-0 z-30 backdrop-blur-md">
+            <div>
+                <h1 id="headerTitle" class="text-lg font-bold tracking-tight text-ink">Сегодня</h1>
+                <p id="headerSubtitle" class="text-xs text-muted">Без сахара, эмоции и баланс</p>
+            </div>
+            <span id="headerDateBadge" class="text-[11px] font-medium text-muted bg-beige border border-borderSoft px-3 py-1 rounded-full">
+                Сегодня
+            </span>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- РАЗДЕЛ 1: СЕГОДНЯ (ТАЙМЕР, СТАТИСТИКА И ПОЛНЫЙ ЧЕК-ИН)    -->
+        <!-- ========================================================= -->
+        <main id="tab-today" class="tab-panel px-4 pt-4 space-y-4">
+
+            <!-- Карточка живого таймера -->
+            <section class="ios-card p-5 space-y-4" aria-labelledby="timerHeading">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 id="timerHeading" class="text-sm font-semibold text-ink">Время без сладкого</h2>
+                        <p id="startDateSummary" class="text-xs text-muted mt-0.5">Старт: —</p>
+                    </div>
+                    <button type="button" id="toggleEditStartBtn" class="text-xs font-medium text-roseDeep hover:underline cursor-pointer">
+                        Изменить старт
+                    </button>
+                </div>
+
+                <!-- Дни, часы, минуты -->
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="bg-beige border border-borderSoft rounded-2xl py-3.5 px-2">
+                        <div id="streakDays" class="text-2xl sm:text-3xl font-bold text-ink tabular-nums">0</div>
+                        <div class="text-[11px] text-muted mt-0.5 font-medium">дней</div>
+                    </div>
+                    <div class="bg-beige border border-borderSoft rounded-2xl py-3.5 px-2">
+                        <div id="streakHours" class="text-2xl sm:text-3xl font-bold text-ink tabular-nums">0</div>
+                        <div class="text-[11px] text-muted mt-0.5 font-medium">часов</div>
+                    </div>
+                    <div class="bg-beige border border-borderSoft rounded-2xl py-3.5 px-2">
+                        <div id="streakMinutes" class="text-2xl sm:text-3xl font-bold text-roseAccent tabular-nums">0</div>
+                        <div class="text-[11px] text-muted mt-0.5 font-medium">минут</div>
+                    </div>
+                </div>
+
+                <!-- Панель редактирования даты старта -->
+                <div id="editStartDrawer" class="hidden pt-3 border-t border-borderSoft space-y-2.5">
+                    <label for="startDateInput" class="block text-xs font-medium text-muted">
+                        Дата и время начала отказа от сладкого
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="datetime-local" id="startDateInput" class="soft-input px-3 py-2 text-xs text-ink flex-1 min-w-0">
+                        <button type="button" id="applyStartDateBtn" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer">
+                            Сохранить
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Сводка пользы и серий -->
+            <section class="grid grid-cols-3 gap-2.5" aria-label="Сводка прогресса">
+                <div class="ios-card p-3 text-center">
+                    <div class="text-[10px] text-muted font-medium">Серия / рекорд</div>
+                    <div class="mt-1 text-sm font-bold text-ink tabular-nums">
+                        <span id="statCurrentStreak">0</span> / <span id="statBestStreak" class="text-muted font-semibold">0</span>
+                    </div>
+                </div>
+                <div class="ios-card p-3 text-center">
+                    <div class="text-[10px] text-muted font-medium">Без сахара</div>
+                    <div id="statSugarSaved" class="mt-1 text-sm font-bold text-sage tabular-nums">0 г</div>
+                </div>
+                <div class="ios-card p-3 text-center">
+                    <div class="text-[10px] text-muted font-medium">Экономия</div>
+                    <div id="statMoneySaved" class="mt-1 text-sm font-bold text-ink tabular-nums">0 ₽</div>
+                </div>
+            </section>
+
+            <!-- Комплексный чек-ин дня: Сладкое, Настроение, Стресс, Слёзы, Симптомы -->
+            <section class="ios-card p-5 space-y-5" aria-labelledby="checkinHeading">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 id="checkinHeading" class="text-sm font-semibold text-ink">Чек-ин дня и состояния</h2>
+                        <p class="text-xs text-muted mt-0.5">Отслеживайте сладкое вместе с эмоциями и телом</p>
+                    </div>
+                    <input type="date" id="checkinDateInput" aria-label="Дата чек-ина" class="soft-input px-2.5 py-1.5 text-xs font-medium text-ink">
+                </div>
+
+                <form id="checkinForm" class="space-y-5">
+
+                    <!-- БЛОК 1: СЛАДКОЕ СЕГОДНЯ -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-ink">1. Сладкое сегодня</span>
+                            <span id="checkinSavedBadge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-sageSoft text-sage">
+                                Запись за дату есть
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 bg-beige p-1 rounded-2xl border border-borderSoft">
+                            <button type="button" id="sugarCleanBtn" class="py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer bg-surface text-sage shadow-sm flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Без сладкого</span>
+                            </button>
+                            <button type="button" id="sugarSlipBtn" class="py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer text-muted hover:text-ink flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                <span>Срыв (съела)</span>
+                            </button>
+                        </div>
+
+                        <!-- Дополнительные поля при срыве -->
+                        <div id="slipDetailsBox" class="hidden bg-blush/55 border border-[#EED5DC] rounded-2xl p-3.5 space-y-3">
+                            <div>
+                                <label for="slipFoodInput" class="block text-xs font-medium text-muted mb-1">
+                                    Что именно съели?
+                                </label>
+                                <input type="text" id="slipFoodInput" placeholder="Например: шоколадка, пирожное, сладкий кофе..." class="soft-input bg-surface w-full px-3 py-2 text-xs text-ink">
+                            </div>
+                            <div>
+                                <label for="slipTriggerSelect" class="block text-xs font-medium text-muted mb-1">
+                                    Триггер срыва
+                                </label>
+                                <select id="slipTriggerSelect" class="soft-input bg-surface w-full px-3 py-2 text-xs text-ink">
+                                    <option value="Стресс или тревога">Стресс или тревога</option>
+                                    <option value="Усталость и недосып">Усталость и недосып</option>
+                                    <option value="Обида или слёзы">Обида или слёзы</option>
+                                    <option value="Скука или прокрастинация">Скука или прокрастинация</option>
+                                    <option value="Привычка после еды">Привычка после еды</option>
+                                    <option value="Сильный голод">Сильный голод</option>
+                                    <option value="За компанию / праздник">За компанию / праздник</option>
+                                </select>
+                            </div>
+                            <label class="flex items-center gap-2 text-xs text-ink cursor-pointer">
+                                <input type="checkbox" id="resetTimerOnSlip" checked class="rounded border-roseAccent text-roseAccent focus:ring-0">
+                                <span>Сбросить текущий таймер серии при срыве</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 2: НАСТРОЕНИЕ (5 СОСТОЯНИЙ) -->
+                    <div class="space-y-2.5 pt-1 border-t border-borderSoft">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-ink">2. Настроение</span>
+                            <span id="selectedMoodLabel" class="text-xs font-medium text-roseDeep">Нормально</span>
+                        </div>
+
+                        <div class="grid grid-cols-5 gap-1.5" id="moodSelectorGrid">
+                            <!-- 1: Ужасно -->
+                            <button type="button" data-mood="1" class="mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-borderSoft bg-beige text-muted transition cursor-pointer">
+                                <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M16 16s-1.5-2-4-2-4 2-4 2"></path>
+                                    <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                                    <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                                </svg>
+                                <span class="text-[10px] font-medium leading-tight">Ужасно</span>
+                            </button>
+                            <!-- 2: Грустно -->
+                            <button type="button" data-mood="2" class="mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-borderSoft bg-beige text-muted transition cursor-pointer">
+                                <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M15 15.5c-1-1-2-1.5-3-1.5s-2 .5-3 1.5"></path>
+                                    <line x1="9" y1="9.5" x2="9.01" y2="9.5"></line>
+                                    <line x1="15" y1="9.5" x2="15.01" y2="9.5"></line>
+                                </svg>
+                                <span class="text-[10px] font-medium leading-tight">Грустно</span>
+                            </button>
+                            <!-- 3: Нормально -->
+                            <button type="button" data-mood="3" class="mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-roseAccent bg-blush text-roseDeep transition cursor-pointer">
+                                <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                                    <line x1="9" y1="9.5" x2="9.01" y2="9.5"></line>
+                                    <line x1="15" y1="9.5" x2="15.01" y2="9.5"></line>
+                                </svg>
+                                <span class="text-[10px] font-medium leading-tight">Нормально</span>
+                            </button>
+                            <!-- 4: Хорошо -->
+                            <button type="button" data-mood="4" class="mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-borderSoft bg-beige text-muted transition cursor-pointer">
+                                <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M9 14c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5"></path>
+                                    <line x1="9" y1="9.5" x2="9.01" y2="9.5"></line>
+                                    <line x1="15" y1="9.5" x2="15.01" y2="9.5"></line>
+                                </svg>
+                                <span class="text-[10px] font-medium leading-tight">Хорошо</span>
+                            </button>
+                            <!-- 5: Отлично -->
+                            <button type="button" data-mood="5" class="mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-borderSoft bg-beige text-muted transition cursor-pointer">
+                                <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5"></path>
+                                    <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                                    <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                                </svg>
+                                <span class="text-[10px] font-medium leading-tight">Отлично</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 3: УРОВЕНЬ СТРЕССА (1–10 + ПРИЧИНА) -->
+                    <div class="space-y-2.5 pt-1 border-t border-borderSoft">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-ink">3. Уровень стресса</span>
+                            <span id="stressLevelBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sageSoft text-sage tabular-nums">
+                                4 / 10 • Умеренный
+                            </span>
+                        </div>
+
+                        <div class="px-1 py-1">
+                            <input type="range" id="stressRangeInput" min="1" max="10" value="4" class="stress-slider">
+                            <div class="flex justify-between text-[10px] text-muted mt-1">
+                                <span>1 — Спокойно</span>
+                                <span>5 — Средне</span>
+                                <span>10 — Пик</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="block text-[11px] text-muted mb-1.5">Причина стресса (выберите при необходимости):</span>
+                            <div class="flex flex-wrap gap-1.5" id="stressReasonChips">
+                                <button type="button" data-reason="Учёба / экзамены" class="stress-reason-chip px-2.5 py-1 rounded-xl text-[11px] font-medium bg-beige border border-borderSoft text-muted transition cursor-pointer">Учёба / экзамены</button>
+                                <button type="button" data-reason="Усталость" class="stress-reason-chip px-2.5 py-1 rounded-xl text-[11px] font-medium bg-beige border border-borderSoft text-muted transition cursor-pointer">Усталость</button>
+                                <button type="button" data-reason="Ссора" class="stress-reason-chip px-2.5 py-1 rounded-xl text-[11px] font-medium bg-beige border border-borderSoft text-muted transition cursor-pointer">Ссора</button>
+                                <button type="button" data-reason="Тревога" class="stress-reason-chip px-2.5 py-1 rounded-xl text-[11px] font-medium bg-beige border border-borderSoft text-muted transition cursor-pointer">Тревога</button>
+                                <button type="button" data-reason="Перегруз" class="stress-reason-chip px-2.5 py-1 rounded-xl text-[11px] font-medium bg-beige border border-borderSoft text-muted transition cursor-pointer">Перегруз</button>
+                                <button type="button" data-reason="Без причины" class="stress-reason-chip px-2.5 py-1 rounded-xl text-[11px] font-medium bg-beige border border-borderSoft text-muted transition cursor-pointer">Без причины</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 4: СЛЁЗЫ СЕГОДНЯ -->
+                    <div class="space-y-2.5 pt-1 border-t border-borderSoft">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-lavender" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                                </svg>
+                                <span class="text-xs font-semibold text-ink">4. Плакала сегодня</span>
+                            </div>
+
+                            <div class="inline-flex bg-beige p-0.5 rounded-xl border border-borderSoft">
+                                <button type="button" id="criedNoBtn" class="px-3 py-1 rounded-lg text-xs font-semibold bg-surface text-ink shadow-sm transition cursor-pointer">
+                                    Нет
+                                </button>
+                                <button type="button" id="criedYesBtn" class="px-3 py-1 rounded-lg text-xs font-semibold text-muted transition cursor-pointer">
+                                    Да
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Раскрывающийся бережный блок слёз -->
+                        <div id="criedDetailsBox" class="hidden bg-lavenderSoft/80 border border-[#DCE0F7] rounded-2xl p-3.5 space-y-3">
+                            <div>
+                                <label for="cryIntensitySelect" class="block text-xs font-medium text-ink mb-1">
+                                    Характер и интенсивность
+                                </label>
+                                <select id="cryIntensitySelect" class="soft-input bg-surface w-full px-3 py-2 text-xs text-ink">
+                                    <option value="Немного прослезилась">Немного прослезилась</option>
+                                    <option value="Долгие слёзы">Долгие слёзы</option>
+                                    <option value="Истерика от усталости">Истерика от усталости</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="cryContextSelect" class="block text-xs font-medium text-ink mb-1">
+                                    Контекст / причина
+                                </label>
+                                <select id="cryContextSelect" class="soft-input bg-surface w-full px-3 py-2 text-xs text-ink">
+                                    <option value="От усталости">От усталости</option>
+                                    <option value="От обиды">От обиды</option>
+                                    <option value="От стресса">От стресса</option>
+                                    <option value="От грусти">От грусти</option>
+                                    <option value="Само собой / без видимой причины">Само собой / без видимой причины</option>
+                                </select>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-0.5">
+                                <span class="text-xs font-medium text-ink">Стало ли легче после слёз?</span>
+                                <div class="inline-flex bg-surface p-0.5 rounded-xl border border-[#DCE0F7]">
+                                    <button type="button" id="cryReliefYesBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-lavender text-white transition cursor-pointer">
+                                        Да, легче
+                                    </button>
+                                    <button type="button" id="cryReliefNoBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted transition cursor-pointer">
+                                        Нет
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 5: ФИЗИЧЕСКОЕ САМОЧУВСТВИЕ И СИМПТОМЫ -->
+                    <div class="space-y-2.5 pt-1 border-t border-borderSoft">
+                        <span class="block text-xs font-semibold text-ink">5. Физическое самочувствие и симптомы</span>
+                        <div class="flex flex-wrap gap-1.5" id="symptomsChipsGrid">
+                            <!-- Заполняется скриптом -->
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 6: ЗАМЕТКА И КНОПКА СОХРАНЕНИЯ -->
+                    <div class="space-y-3 pt-1 border-t border-borderSoft">
+                        <div>
+                            <label for="dayNoteInput" class="block text-xs font-semibold text-ink mb-1">
+                                6. Короткая заметка о дне
+                            </label>
+                            <textarea id="dayNoteInput" rows="2" placeholder="Как прошёл день, что помогло поддержать себя..." class="soft-input w-full px-3 py-2 text-xs text-ink resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary w-full py-3 px-4 rounded-2xl text-xs font-semibold cursor-pointer shadow-sm">
+                            Сохранить чек-ин за выбранный день
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- РАЗДЕЛ 2: SOS (ТЯГА К СЛАДКОМУ ИЛИ СТРЕСС / СЛЁЗЫ)         -->
+        <!-- ========================================================= -->
+        <main id="tab-sos" class="tab-panel hidden px-4 pt-4 space-y-4">
+
+            <!-- Переключатель режима поддержки -->
+            <div class="grid grid-cols-2 gap-1.5 bg-beige p-1 rounded-2xl border border-borderSoft">
+                <button type="button" id="sosModeSugarBtn" class="py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer bg-surface text-roseDeep shadow-sm">
+                    Тяга к сладкому
+                </button>
+                <button type="button" id="sosModeEmotionBtn" class="py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer text-muted hover:text-ink">
+                    Стресс и слёзы
+                </button>
+            </div>
+
+            <!-- 2-минутный дыхательный таймер 4-4-6 -->
+            <section class="ios-card p-5 space-y-4" aria-labelledby="breathHeading">
+                <div>
+                    <h2 id="breathHeading" class="text-sm font-semibold text-ink">2-минутное дыхание 4-4-6</h2>
+                    <p id="breathSubtitle" class="text-xs text-muted mt-0.5">Снижает острый импульс съесть сладкое и выравнивает пульс</p>
+                </div>
+
+                <div class="bg-beige border border-borderSoft rounded-2xl p-5 flex flex-col items-center text-center space-y-4">
+                    <div class="relative w-32 h-32 flex items-center justify-center">
+                        <div id="breathOrb" class="breath-orb w-24 h-24 rounded-full bg-blush border border-[#E7C6CF] flex flex-col items-center justify-center">
+                            <span id="breathTimerText" class="text-xl font-bold text-ink tabular-nums">02:00</span>
+                            <span id="breathPhaseLabel" class="text-[11px] font-semibold text-roseDeep mt-0.5">Готово</span>
+                        </div>
+                    </div>
+
+                    <p id="breathInstruction" class="text-xs text-muted max-w-[270px] leading-relaxed">
+                        Ритм 4-4-6: вдох 4 сек, спокойная задержка 4 сек, длинный выдох 6 сек.
+                    </p>
+
+                    <div class="flex items-center gap-2.5 w-full justify-center">
+                        <button type="button" id="toggleBreathBtn" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">
+                            Начать 2 минуты
+                        </button>
+                        <button type="button" id="resetBreathBtn" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-surface text-muted border border-borderSoft hover:bg-blush/50 cursor-pointer">
+                            Сбросить
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Чек-лист текущего состояния -->
+            <section class="ios-card p-5 space-y-3" aria-labelledby="sosStateHeading">
+                <div>
+                    <h2 id="sosStateHeading" class="text-sm font-semibold text-ink">Что вы чувствуете прямо сейчас?</h2>
+                    <p class="text-xs text-muted mt-0.5">Выберите состояние — подскажем, как поддержать себя без сладкого</p>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5" id="sosStateChips">
+                    <button type="button" data-sos-state="hunger" class="sos-state-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-roseAccent text-white border border-roseAccent transition cursor-pointer">Голод</button>
+                    <button type="button" data-sos-state="fatigue" class="sos-state-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-ink border border-borderSoft transition cursor-pointer">Усталость</button>
+                    <button type="button" data-sos-state="stress" class="sos-state-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-ink border border-borderSoft transition cursor-pointer">Стресс</button>
+                    <button type="button" data-sos-state="sadness" class="sos-state-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-ink border border-borderSoft transition cursor-pointer">Грусть / слёзы</button>
+                    <button type="button" data-sos-state="boredom" class="sos-state-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-ink border border-borderSoft transition cursor-pointer">Скука</button>
+                    <button type="button" data-sos-state="sleep" class="sos-state-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-ink border border-borderSoft transition cursor-pointer">Недосып</button>
+                </div>
+
+                <div id="sosAdviceCard" class="bg-blush/65 border border-[#EED6DD] rounded-2xl p-3.5 text-xs text-ink leading-relaxed">
+                    <div id="sosAdviceTitle" class="font-semibold text-roseDeep mb-1">Если это голод:</div>
+                    <p id="sosAdviceText">На голодный желудок тяга к сладкому максимальна. Съешьте полноценную еду с белком и клетчаткой (яйца, творог, курицу, орехи, овощи) — через 15 минут желание сахара пройдёт.</p>
+                </div>
+            </section>
+
+            <!-- Контекстный блок: Альтернативы сладкому ИЛИ Бережная самопомощь при слезах -->
+            <section id="sosSugarAlternativesSection" class="ios-card p-5 space-y-3.5">
+                <div>
+                    <h2 class="text-sm font-semibold text-ink">Полезные замены сладкому</h2>
+                    <p class="text-xs text-muted mt-0.5">Чем безопасно закрыть желание сладкого вкуса</p>
+                </div>
+
+                <div class="flex gap-1.5 overflow-x-auto pb-1" id="altFilterBar">
+                    <button type="button" data-filter="all" class="alt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-roseAccent text-white shrink-0 cursor-pointer">Все</button>
+                    <button type="button" data-filter="fruits" class="alt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-muted hover:text-ink shrink-0 cursor-pointer">Ягоды и фрукты</button>
+                    <button type="button" data-filter="drinks" class="alt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-muted hover:text-ink shrink-0 cursor-pointer">Напитки</button>
+                    <button type="button" data-filter="protein" class="alt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-muted hover:text-ink shrink-0 cursor-pointer">Сытное</button>
+                    <button type="button" data-filter="actions" class="alt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-muted hover:text-ink shrink-0 cursor-pointer">Действия</button>
+                </div>
+
+                <div id="alternativesCardsGrid" class="space-y-2">
+                    <!-- Заполняется скриптом -->
+                </div>
+            </section>
+
+            <section id="sosEmotionCareSection" class="hidden ios-card p-5 space-y-3">
+                <div>
+                    <h2 class="text-sm font-semibold text-ink">Как поддержать себя без заедания эмоций</h2>
+                    <p class="text-xs text-muted mt-0.5">Бережные шаги, когда тяжело, тревожно или хочется плакать</p>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <div class="bg-lavenderSoft/80 border border-[#DCE0F7] rounded-xl p-3">
+                        <div class="font-semibold text-ink">1. Разрешите себе поплакать</div>
+                        <p class="text-muted mt-0.5 leading-relaxed">Со слезами организм буквально выводит избыток гормонов стресса. Не нужно «заедать» слёзы конфетой, чтобы быстрее успокоиться.</p>
+                    </div>
+                    <div class="bg-beige border border-borderSoft rounded-xl p-3">
+                        <div class="font-semibold text-ink">2. Умойтесь прохладной водой или примите тёплый душ</div>
+                        <p class="text-muted mt-0.5 leading-relaxed">Смена температуры тела мягко перезагружает нервную систему и снижает пульс.</p>
+                    </div>
+                    <div class="bg-beige border border-borderSoft rounded-xl p-3">
+                        <div class="font-semibold text-ink">3. Тёплый напиток без сахара в обеих руках</div>
+                        <p class="text-muted mt-0.5 leading-relaxed">Ромашковый чай, тёплая вода или какао на молоке без сахара дают телесное ощущение тепла и безопасности.</p>
+                    </div>
+                    <div class="bg-beige border border-borderSoft rounded-xl p-3">
+                        <div class="font-semibold text-ink">4. Выгрузите мысли в заметку</div>
+                        <p class="text-muted mt-0.5 leading-relaxed">Назовите эмоцию словами («мне сейчас обидно и я устала») — это снижает активность миндалевидного тела мозга.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- РАЗДЕЛ 3: ДНЕВНИК (КАЛЕНДАРЬ, АНАЛИТИКА И ЛЕНТА ЗАПИСЕЙ)  -->
+        <!-- ========================================================= -->
+        <main id="tab-diary" class="tab-panel hidden px-4 pt-4 space-y-4">
+
+            <!-- Календарь с переключателем режимов -->
+            <section class="ios-card p-5 space-y-3.5" aria-labelledby="calendarHeading">
+                <div class="flex items-center justify-between">
+                    <h2 id="calendarHeading" class="text-sm font-semibold text-ink">Календарь наблюдений</h2>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="prevMonthBtn" aria-label="Предыдущий месяц" class="w-7 h-7 rounded-lg bg-beige border border-borderSoft text-xs font-semibold text-ink flex items-center justify-center cursor-pointer">
+                            ‹
+                        </button>
+                        <span id="calendarMonthLabel" class="text-xs font-semibold text-ink min-w-[105px] text-center capitalize">
+                            Месяц
+                        </span>
+                        <button type="button" id="nextMonthBtn" aria-label="Следующий месяц" class="w-7 h-7 rounded-lg bg-beige border border-borderSoft text-xs font-semibold text-ink flex items-center justify-center cursor-pointer">
+                            ›
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Переключатель вида отображения календаря -->
+                <div class="grid grid-cols-3 gap-1 bg-beige p-1 rounded-xl border border-borderSoft">
+                    <button type="button" data-cal-mode="sugar" class="cal-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-surface text-ink shadow-sm transition cursor-pointer">
+                        По сладкому
+                    </button>
+                    <button type="button" data-cal-mode="mood" class="cal-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-muted transition cursor-pointer">
+                        По настроению
+                    </button>
+                    <button type="button" data-cal-mode="stress" class="cal-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-muted transition cursor-pointer">
+                        Стресс и слёзы
+                    </button>
+                </div>
+
+                <!-- Дни недели -->
+                <div class="grid grid-cols-7 text-center text-[11px] font-medium text-muted">
+                    <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                </div>
+
+                <!-- Сетка чисел (кликабельна для фильтрации записей) -->
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 text-center">
+                    <!-- Заполняется скриптом -->
+                </div>
+
+                <!-- Динамическая легенда календаря -->
+                <div id="calendarLegend" class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-borderSoft text-[11px] text-muted">
+                    <!-- Заполняется скриптом -->
+                </div>
+            </section>
+
+            <!-- Аналитика взаимосвязей и график за 7 / 14 дней -->
+            <section class="ios-card p-5 space-y-4" aria-labelledby="analyticsHeading">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 id="analyticsHeading" class="text-sm font-semibold text-ink">Динамика и взаимосвязи</h2>
+                        <p class="text-xs text-muted mt-0.5">Настроение, стресс, слёзы и тяга к сладкому</p>
+                    </div>
+                    <div class="inline-flex bg-beige p-0.5 rounded-xl border border-borderSoft">
+                        <button type="button" data-chart-days="7" class="chart-days-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface text-ink shadow-sm cursor-pointer">7 дн.</button>
+                        <button type="button" data-chart-days="14" class="chart-days-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-muted cursor-pointer">14 дн.</button>
+                    </div>
+                </div>
+
+                <!-- График настроения и стресса -->
+                <div class="bg-beige border border-borderSoft rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="flex items-center gap-1.5 text-ink font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full bg-roseAccent"></span> Настроение (1–5)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-ink font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full bg-peach"></span> Стресс (1–10)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-ink font-medium">
+                            <span class="w-2 h-2 rounded-full bg-lavender"></span> Слёзы
+                        </span>
+                    </div>
+                    <div id="trendChartContainer" class="w-full h-36">
+                        <!-- SVG-график строится скриптом -->
+                    </div>
+                </div>
+
+                <!-- Умные выводы о взаимосвязях -->
+                <div id="correlationsInsights" class="space-y-2 text-xs">
+                    <!-- Заполняется скриптом -->
+                </div>
+            </section>
+
+            <!-- Подробная лента записей (с фильтром по выбранному дню) -->
+            <section class="ios-card p-5 space-y-3" aria-labelledby="entriesFeedHeading">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 id="entriesFeedHeading" class="text-sm font-semibold text-ink">Записи дневника</h2>
+                        <p id="selectedDateFilterLabel" class="text-xs text-muted mt-0.5">Показаны все записи</p>
+                    </div>
+                    <button type="button" id="clearDateFilterBtn" class="hidden text-xs font-medium text-roseDeep bg-blush px-2.5 py-1 rounded-xl cursor-pointer">
+                        Показать все
+                    </button>
+                </div>
+
+                <div id="historyList" class="space-y-3">
+                    <!-- Заполняется скриптом -->
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- РАЗДЕЛ 4: ГИД И ПРОФИЛЬ (ПСИХОЛОГИЯ, ЭТАПЫ И НАСТРОЙКИ)   -->
+        <!-- ========================================================= -->
+        <main id="tab-profile" class="tab-panel hidden px-4 pt-4 space-y-4">
+
+            <!-- Как сахар связан с кортизолом, стрессом и слезами -->
+            <section class="ios-card p-5 space-y-3" aria-labelledby="cortisolGuideHeading">
+                <div>
+                    <h2 id="cortisolGuideHeading" class="text-sm font-semibold text-ink">Сахар, кортизол и эмоциональные качели</h2>
+                    <p class="text-xs text-muted mt-0.5">Почему после сладкого чаще накрывают тревога и слёзы</p>
+                </div>
+
+                <div class="space-y-2 text-xs leading-relaxed">
+                    <div class="bg-peachSoft/80 border border-[#F2DDD3] rounded-xl p-3">
+                        <div class="font-semibold text-ink">1. Сахарные качели и выброс кортизола</div>
+                        <p class="text-muted mt-0.5">Быстрый сахар вызывает резкий скачок глюкозы, а затем её обвал. Для мозга падение сахара — сигнал тревоги, поэтому надпочечники выбрасывают кортизол и адреналин.</p>
+                    </div>
+                    <div class="bg-lavenderSoft/80 border border-[#DCE0F7] rounded-xl p-3">
+                        <div class="font-semibold text-ink">2. Повышенная плаксивость и раздражительность</div>
+                        <p class="text-muted mt-0.5">На фоне резкого падения глюкозы снижается устойчивость префронтальной коры — обычная усталость или мелкая обида могут легко вызвать слёзы.</p>
+                    </div>
+                    <div class="bg-sageSoft/80 border border-[#D4E7D9] rounded-xl p-3">
+                        <div class="font-semibold text-ink">3. Стабильный сахар = спокойная нервная система</div>
+                        <p class="text-muted mt-0.5">Без сладких пиков уровень энергии и серотонина выравнивается, а эмоциональные реакции становятся мягче и предсказуемее.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Этапы восстановления организма -->
+            <section class="ios-card p-5 space-y-3" aria-labelledby="bodyTimelineHeading">
+                <div>
+                    <h2 id="bodyTimelineHeading" class="text-sm font-semibold text-ink">Этапы восстановления без сахара</h2>
+                    <p class="text-xs text-muted mt-0.5">Прогресс по вашей текущей серии</p>
+                </div>
+
+                <div id="bodyMilestonesList" class="space-y-2.5">
+                    <!-- Заполняется скриптом -->
+                </div>
+            </section>
+
+            <!-- Памятка по скрытым сахарам -->
+            <section class="ios-card p-5 space-y-3" aria-labelledby="hiddenSugarHeading">
+                <div>
+                    <h2 id="hiddenSugarHeading" class="text-sm font-semibold text-ink">Скрытые источники сахара</h2>
+                    <p class="text-xs text-muted mt-0.5">Продукты, которые незаметно раскачивают глюкозу</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2 text-xs">
+                    <div class="bg-beige border border-borderSoft rounded-xl p-3">
+                        <span class="font-semibold text-ink block">Соусы и готовые заправки</span>
+                        <span class="text-muted">Кетчуп, соус терияки, кисло-сладкий соус и бальзамический крем.</span>
+                    </div>
+                    <div class="bg-beige border border-borderSoft rounded-xl p-3">
+                        <span class="font-semibold text-ink block">Сладкие йогурты и творожки</span>
+                        <span class="text-muted">Фруктовые наполнители содержат до 12–16 г добавленного сахара на баночку.</span>
+                    </div>
+                    <div class="bg-beige border border-borderSoft rounded-xl p-3">
+                        <span class="font-semibold text-ink block">Гранола, хлопья и батончики</span>
+                        <span class="text-muted">Часто содержат сироп топинамбура, патоку, мальтодекстрин и мёд.</span>
+                    </div>
+                    <div class="bg-beige border border-borderSoft rounded-xl p-3">
+                        <span class="font-semibold text-ink block">Кофейные напитки и соки</span>
+                        <span class="text-muted">Сиропы в латте, пакетированные соки и холодный чай.</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Настройки расчёта и управление данными (JSON экспорт и сброс) -->
+            <section class="ios-card p-5 space-y-4" aria-labelledby="settingsHeading">
+                <div>
+                    <h2 id="settingsHeading" class="text-sm font-semibold text-ink">Настройки и управление данными</h2>
+                    <p class="text-xs text-muted mt-0.5">Параметры расчёта экономии и резервная копия</p>
+                </div>
+
+                <form id="settingsForm" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="dailySugarGramsInput" class="block text-xs font-medium text-muted mb-1">
+                                Сахара в день (г)
+                            </label>
+                            <input type="number" id="dailySugarGramsInput" min="0" max="1000" step="1" class="soft-input w-full px-3 py-2 text-xs text-ink">
+                        </div>
+                        <div>
+                            <label for="dailyMoneyRubInput" class="block text-xs font-medium text-muted mb-1">
+                                Бюджет в день (₽)
+                            </label>
+                            <input type="number" id="dailyMoneyRubInput" min="0" max="100000" step="10" class="soft-input w-full px-3 py-2 text-xs text-ink">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary w-full py-2.5 px-4 rounded-xl text-xs font-semibold cursor-pointer">
+                        Сохранить настройки
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-borderSoft space-y-2.5">
+                    <button type="button" id="exportJsonBtn" class="btn-secondary w-full py-2.5 px-4 rounded-xl text-xs font-semibold cursor-pointer">
+                        Экспортировать все данные в JSON
+                    </button>
+
+                    <button type="button" id="openFullResetBtn" class="w-full py-2.5 px-4 rounded-xl text-xs font-medium text-roseDeep bg-beige hover:bg-blush/60 border border-borderSoft transition cursor-pointer">
+                        Сбросить все данные приложения
+                    </button>
+
+                    <!-- Встроенное подтверждение сброса -->
+                    <div id="fullResetConfirmBox" class="hidden bg-blush/75 border border-[#EED6DD] rounded-2xl p-3.5 space-y-2.5">
+                        <p class="text-xs text-ink leading-relaxed">
+                            Удалить все записи дневника, настроения, слёз и начать отсчёт без сахара заново?
+                        </p>
+                        <div class="flex gap-2">
+                            <button type="button" id="cancelFullResetBtn" class="flex-1 py-1.5 rounded-xl text-xs font-medium bg-surface text-muted border border-borderSoft cursor-pointer">
+                                Отмена
+                            </button>
+                            <button type="button" id="confirmFullResetBtn" class="flex-1 py-1.5 rounded-xl text-xs font-semibold btn-primary cursor-pointer">
+                                Очистить всё
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (4 РАЗДЕЛА С SVG-ИКОНКАМИ)         -->
+        <!-- ========================================================= -->
+        <nav class="bottom-tab-bar" aria-label="Основная навигация">
+            <div class="grid grid-cols-4 pt-2 pb-1 px-1">
+                <!-- 1. Сегодня -->
+                <button type="button" data-tab="today" class="tab-item active flex flex-col items-center justify-center gap-1 py-1 cursor-pointer">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <polyline points="12 7 12 12 15 14"></polyline>
+                    </svg>
+                    <span class="text-[11px] font-medium leading-none">Сегодня</span>
+                </button>
+
+                <!-- 2. SOS -->
+                <button type="button" data-tab="sos" class="tab-item flex flex-col items-center justify-center gap-1 py-1 cursor-pointer">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                    </svg>
+                    <span class="text-[11px] font-medium leading-none">SOS</span>
+                </button>
+
+                <!-- 3. Дневник -->
+                <button type="button" data-tab="diary" class="tab-item flex flex-col items-center justify-center gap-1 py-1 cursor-pointer">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span class="text-[11px] font-medium leading-none">Дневник</span>
+                </button>
+
+                <!-- 4. Гид и профиль -->
+                <button type="button" data-tab="profile" class="tab-item flex flex-col items-center justify-center gap-1 py-1 cursor-pointer">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"></path>
+                    </svg>
+                    <span class="text-[11px] font-medium leading-none">Профиль</span>
+                </button>
+            </div>
+        </nav>
+
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'sugar_free_balance_tracker_v3';
+            const BREATH_TOTAL_SECONDS = 120; // 2 минуты
+
+            const MOOD_META = {
+                1: { label: 'Ужасно', color: '#C5647D', bg: 'bg-blush text-roseDeep' },
+                2: { label: 'Грустно', color: '#7E8CE0', bg: 'bg-lavenderSoft text-lavender' },
+                3: { label: 'Нормально', color: '#D98A6C', bg: 'bg-peachSoft text-peach' },
+                4: { label: 'Хорошо', color: '#6B9E78', bg: 'bg-sageSoft text-sage' },
+                5: { label: 'Отлично', color: '#4E875D', bg: 'bg-sage text-white' }
+            };
+
+            const SYMPTOMS_LIST = [
+                'Головная боль',
+                'Усталость / вялость',
+                'Недосып',
+                'Тяга к сладкому',
+                'Раздражительность',
+                'Бодрость',
+                'Спокойствие',
+                'Тревога',
+                'Тяжесть в животе'
+            ];
+
+            const SOS_ADVICE_MAP = {
+                hunger: {
+                    title: 'Если это голод:',
+                    text: 'На голодный желудок тяга к сладкому максимальна. Съешьте полноценную еду с белком и клетчаткой (яйца, творог, птицу, орехи, овощи) — через 15 минут желание сахара пройдёт.'
+                },
+                fatigue: {
+                    title: 'Если это усталость:',
+                    text: 'Мозг просит быстрой глюкозы вместо отдыха. Выпейте стакан воды, умойтесь прохладной водой и дайте себе 10 минут тишины без экрана.'
+                },
+                stress: {
+                    title: 'Если это стресс:',
+                    text: 'Сладкое лишь на 10 минут маскирует кортизол, а затем усиливает тревогу. Сделайте 6 циклов дыхания 4-4-6 выше, чтобы переключить нервную систему.'
+                },
+                sadness: {
+                    title: 'Если накрыла грусть или слёзы:',
+                    text: 'Позвольте себе прожить эмоцию без чувства вины. Заварите тёплый травяной чай, укутайтесь в плед или напишите пару строк в заметку о том, что вас расстроило.'
+                },
+                boredom: {
+                    title: 'Если это скука:',
+                    text: 'Рука тянется к сладкому за быстрым дофамином. Смените обстановку на 5 минут: выйдите на балкон, разберите стол или включите любимую музыку.'
+                },
+                sleep: {
+                    title: 'Если это недосып:',
+                    text: 'После плохого сна гормон голода грелин растёт, а контроль импульсов снижается. Сделайте ставку на белковый завтрак и не ругайте себя за тягу.'
+                }
+            };
+
+            const ALTERNATIVES_DATA = [
+                { category: 'fruits', title: 'Свежие ягоды или хрустящее яблоко', desc: 'Натуральная сладость и клетчатка без резких скачков инсулина.' },
+                { category: 'fruits', title: 'Запечённое яблоко или груша с корицей', desc: 'Тёплый десерт с ароматом выпечки без единого грамма сахара.' },
+                { category: 'drinks', title: 'Чай с корицей, ромашкой или мятой', desc: 'Корица естественным образом снижает тягу к сладкому и успокаивает.' },
+                { category: 'drinks', title: 'Тёплое какао на молоке без сахара', desc: 'Магний в какао помогает при стрессе и ПМС без сахарных качелей.' },
+                { category: 'protein', title: 'Горсть миндаля или кешью', desc: 'Полезные жиры и белок быстро дают устойчивое чувство сытости.' },
+                { category: 'protein', title: 'Греческий йогурт или творог с ягодами', desc: 'Сытный перекус, который надолго выравнивает уровень глюкозы.' },
+                { category: 'actions', title: 'Почистить зубы мятной пастой', desc: 'Свежий вкус мяты сигнализирует мозгу, что приём пищи завершён.' },
+                { category: 'actions', title: '10 минут спокойной прогулки', desc: 'Движение естественным образом повышает уровень эндорфинов и серотонина.' }
+            ];
+
+            const BODY_MILESTONES = [
+                { days: 1, label: '1–3 дня', title: 'Выравнивание уровня глюкозы', desc: 'Уходят резкие скачки сахара и инсулина. Возможна лёгкая тяга и перепады настроения — организм перестраивается.' },
+                { days: 7, label: '7 дней', title: 'Стабильная энергия и спокойный сон', desc: 'Снижается послеобеденная сонливость, уменьшаются вечерние приступы тревоги и голода.' },
+                { days: 14, label: '14 дней', title: 'Возвращение чувствительности рецепторов', desc: 'Ягоды, фрукты, орехи и обычная еда начинают ощущаться заметно слаще и насыщеннее.' },
+                { days: 30, label: '30 дней', title: 'Устойчивый эмоциональный фон и чистая кожа', desc: 'Снижается уровень кортизола и отёчность, улучшается тон кожи и контроль над импульсами.' }
+            ];
+
+            // Генерация предзаполненных демонстрационных данных за последние 5 дней при первом запуске
+            function createInitialDemoState() {
+                const now = Date.now();
+                const dayMs = 24 * 60 * 60 * 1000;
+                const formatKey = (ts) => {
+                    const d = new Date(ts);
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                };
+
+                const demoEntries = [
+                    {
+                        id: 'demo_5',
+                        dateKey: formatKey(now - 5 * dayMs),
+                        timestamp: now - 5 * dayMs,
+                        sugarStatus: 'slip',
+                        slipFood: 'Молочный шоколад и сладкий раф',
+                        slipTrigger: 'Стресс или тревога',
+                        mood: 2,
+                        stress: 8,
+                        stressReason: 'Учёба / экзамены',
+                        cried: true,
+                        cryIntensity: 'Долгие слёзы',
+                        cryContext: 'От усталости',
+                        cryRelief: true,
+                        symptoms: ['Усталость / вялость', 'Недосып', 'Тяга к сладкому'],
+                        note: 'Сильно устала к вечеру, не выспалась и захотелось быстро утешить себя сладким.'
+                    },
+                    {
+                        id: 'demo_4',
+                        dateKey: formatKey(now - 4 * dayMs),
+                        timestamp: now - 4 * dayMs,
+                        sugarStatus: 'clean',
+                        slipFood: '',
+                        slipTrigger: '',
+                        mood: 3,
+                        stress: 6,
+                        stressReason: 'Тревога',
+                        cried: true,
+                        cryIntensity: 'Немного прослезилась',
+                        cryContext: 'От стресса',
+                        cryRelief: true,
+                        symptoms: ['Головная боль', 'Тяга к сладкому'],
+                        note: 'Первый день без сладкого. Вечером немного поплакала от напряжения, выпила чай с ромашкой вместо конфет.'
+                    },
+                    {
+                        id: 'demo_3',
+                        dateKey: formatKey(now - 3 * dayMs),
+                        timestamp: now - 3 * dayMs,
+                        sugarStatus: 'clean',
+                        slipFood: '',
+                        slipTrigger: '',
+                        mood: 3,
+                        stress: 5,
+                        stressReason: 'Усталость',
+                        cried: false,
+                        cryIntensity: '',
+                        cryContext: '',
+                        cryRelief: false,
+                        symptoms: ['Раздражительность', 'Тяга к сладкому'],
+                        note: 'После обеда привычно хотелось десерт, спасла горсть миндаля и яблоко.'
+                    },
+                    {
+                        id: 'demo_2',
+                        dateKey: formatKey(now - 2 * dayMs),
+                        timestamp: now - 2 * dayMs,
+                        sugarStatus: 'clean',
+                        slipFood: '',
+                        slipTrigger: '',
+                        mood: 4,
+                        stress: 3,
+                        stressReason: '',
+                        cried: false,
+                        cryIntensity: '',
+                        cryContext: '',
+                        cryRelief: false,
+                        symptoms: ['Спокойствие', 'Бодрость'],
+                        note: 'Настроение заметно ровнее, нет резкой сонливости днём.'
+                    },
+                    {
+                        id: 'demo_1',
+                        dateKey: formatKey(now - 1 * dayMs),
+                        timestamp: now - 1 * dayMs,
+                        sugarStatus: 'clean',
+                        slipFood: '',
+                        slipTrigger: '',
+                        mood: 5,
+                        stress: 2,
+                        stressReason: '',
+                        cried: false,
+                        cryIntensity: '',
+                        cryContext: '',
+                        cryRelief: false,
+                        symptoms: ['Бодрость', 'Спокойствие'],
+                        note: 'Отличный спокойный день, тяги к сладкому почти не было.'
+                    }
+                ];
+
+                return {
+                    // Серия началась 4 дня назад после последнего срыва
+                    startTime: now - (4 * dayMs + 3 * 3600 * 1000),
+                    bestStreakDays: 4,
+                    settings: {
+                        dailySugarGrams: 55,
+                        dailyMoneyRub: 220
+                    },
+                    entries: demoEntries
+                };
+            }
+
+            function loadData() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) {
+                        const initial = createInitialDemoState();
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+                        return initial;
+                    }
+                    const parsed = JSON.parse(raw);
+                    return {
+                        startTime: typeof parsed.startTime === 'number' ? parsed.startTime : Date.now(),
+                        bestStreakDays: typeof parsed.bestStreakDays === 'number' ? parsed.bestStreakDays : 0,
+                        settings: {
+                            dailySugarGrams: parsed.settings?.dailySugarGrams ?? 55,
+                            dailyMoneyRub: parsed.settings?.dailyMoneyRub ?? 220
+                        },
+                        entries: Array.isArray(parsed.entries) ? parsed.entries : []
+                    };
+                } catch (e) {
+                    console.error('Ошибка чтения localStorage:', e);
+                    return createInitialDemoState();
+                }
+            }
+
+            function saveData() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                } catch (e) {
+                    console.error('Ошибка сохранения:', e);
+                    showToast('Не удалось сохранить данные.');
+                }
+            }
+
+            let appData = loadData();
+
+            // Состояние формы чек-ина
+            let formState = {
+                sugarStatus: 'clean', // 'clean' | 'slip'
+                mood: 3,              // 1..5
+                stress: 4,            // 1..10
+                stressReason: '',
+                cried: false,
+                cryRelief: true,
+                symptoms: []
+            };
+
+            // Состояние вкладок и фильтров
+            let calendarViewDate = new Date();
+            let calendarMode = 'sugar'; // 'sugar' | 'mood' | 'stress'
+            let selectedDiaryDateKey = null;
+            let chartDaysRange = 7;
+            let activeAltFilter = 'all';
+
+            // Дыхательный таймер
+            let breathRemaining = BREATH_TOTAL_SECONDS;
+            let breathInterval = null;
+            let breathIsRunning = false;
+
+            // Вспомогательные функции
+            let toastTimer = null;
+            function showToast(msg) {
+                const toast = document.getElementById('statusToast');
+                toast.textContent = msg;
+                toast.classList.remove('opacity-0');
+                toast.classList.add('opacity-100');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('opacity-100');
+                    toast.classList.add('opacity-0');
+                }, 2600);
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function getDateKey(timestampOrDate) {
+                const d = timestampOrDate instanceof Date ? timestampOrDate : new Date(timestampOrDate);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+
+            function toLocalDateTimeInput(ts) {
+                const d = new Date(ts);
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            }
+
+            function formatReadableDate(dateKey) {
+                const [y, m, d] = dateKey.split('-').map(Number);
+                return new Date(y, m - 1, d).toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'long'
+                });
+            }
+
+            function formatShortDate(dateKey) {
+                const [y, m, d] = dateKey.split('-').map(Number);
+                return new Date(y, m - 1, d).toLocaleDateString('ru-RU', {
+                    day: '2-digit',
+                    month: '2-digit'
+                });
+            }
+
+            /* =====================================================================
+               НАВИГАЦИЯ МЕЖДУ 4 РАЗДЕЛАМИ
+               ===================================================================== */
+            const TAB_HEADERS = {
+                today: { title: 'Сегодня', subtitle: 'Без сахара, эмоции и баланс' },
+                sos: { title: 'SOS-поддержка', subtitle: 'Помощь при тяге, стрессе и слезах' },
+                diary: { title: 'Дневник', subtitle: 'Календарь, графики и взаимосвязи' },
+                profile: { title: 'Гид и профиль', subtitle: 'Психология, этапы и настройки' }
+            };
+
+            function switchTab(tabName) {
+                if (!TAB_HEADERS[tabName]) return;
+
+                document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+                const target = document.getElementById(`tab-${tabName}`);
+                if (target) target.classList.remove('hidden');
+
+                document.querySelectorAll('.tab-item').forEach((btn) => {
+                    btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+                });
+
+                document.getElementById('headerTitle').textContent = TAB_HEADERS[tabName].title;
+                document.getElementById('headerSubtitle').textContent = TAB_HEADERS[tabName].subtitle;
+
+                if (tabName === 'diary') {
+                    renderCalendar();
+                    renderAnalyticsAndChart();
+                    renderDiaryFeed();
+                } else if (tabName === 'profile') {
+                    renderBodyMilestones();
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            /* =====================================================================
+               РАЗДЕЛ 1: СЕГОДНЯ (ТАЙМЕР, СТАТИСТИКА, ЧЕК-ИН)
+               ===================================================================== */
+            function updateTodayTimerAndStats() {
+                const now = Date.now();
+                const elapsedMs = Math.max(0, now - appData.startTime);
+                const totalMins = Math.floor(elapsedMs / 60000);
+                const days = Math.floor(totalMins / (60 * 24));
+                const hours = Math.floor((totalMins % (60 * 24)) / 60);
+                const minutes = totalMins % 60;
+
+                if (days > appData.bestStreakDays) {
+                    appData.bestStreakDays = days;
+                    saveData();
+                }
+
+                document.getElementById('streakDays').textContent = days;
+                document.getElementById('streakHours').textContent = hours;
+                document.getElementById('streakMinutes').textContent = minutes;
+
+                const startStr = new Date(appData.startTime).toLocaleString('ru-RU', {
+                    day: 'numeric',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                document.getElementById('startDateSummary').textContent = `Старт: ${startStr}`;
+
+                const exactDays = elapsedMs / (1000 * 60 * 60 * 24);
+                const sugarSaved = Math.round(exactDays * appData.settings.dailySugarGrams);
+                const moneySaved = Math.round(exactDays * appData.settings.dailyMoneyRub);
+
+                document.getElementById('statCurrentStreak').textContent = `${days} дн.`;
+                document.getElementById('statBestStreak').textContent = `${appData.bestStreakDays} дн.`;
+                document.getElementById('statSugarSaved').textContent = `${sugarSaved.toLocaleString('ru-RU')} г`;
+                document.getElementById('statMoneySaved').textContent = `${moneySaved.toLocaleString('ru-RU')} ₽`;
+            }
+
+            function renderSymptomsChips() {
+                const container = document.getElementById('symptomsChipsGrid');
+                container.innerHTML = SYMPTOMS_LIST.map((sym) => {
+                    const active = formState.symptoms.includes(sym);
+                    return `
+                        <button type="button" data-symptom="${escapeHtml(sym)}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-medium border transition cursor-pointer ${
+                            active
+                                ? 'bg-blush border-roseAccent text-roseDeep font-semibold'
+                                : 'bg-beige border-borderSoft text-muted hover:text-ink'
+                        }">
+                            ${escapeHtml(sym)}
+                        </button>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('[data-symptom]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const s = btn.getAttribute('data-symptom');
+                        if (formState.symptoms.includes(s)) {
+                            formState.symptoms = formState.symptoms.filter((item) => item !== s);
+                        } else {
+                            formState.symptoms.push(s);
+                        }
+                        renderSymptomsChips();
+                    });
+                });
+            }
+
+            function syncCheckinFormUI() {
+                // 1. Сладкое
+                const cleanBtn = document.getElementById('sugarCleanBtn');
+                const slipBtn = document.getElementById('sugarSlipBtn');
+                const slipBox = document.getElementById('slipDetailsBox');
+
+                if (formState.sugarStatus === 'clean') {
+                    cleanBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer bg-surface text-sage shadow-sm flex items-center justify-center gap-1.5';
+                    slipBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer text-muted hover:text-ink flex items-center justify-center gap-1.5';
+                    slipBox.classList.add('hidden');
+                } else {
+                    slipBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer bg-surface text-roseDeep shadow-sm flex items-center justify-center gap-1.5';
+                    cleanBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer text-muted hover:text-ink flex items-center justify-center gap-1.5';
+                    slipBox.classList.remove('hidden');
+                }
+
+                // 2. Настроение
+                document.getElementById('selectedMoodLabel').textContent = MOOD_META[formState.mood]?.label || 'Нормально';
+                document.querySelectorAll('.mood-btn').forEach((btn) => {
+                    const val = Number(btn.getAttribute('data-mood'));
+                    if (val === formState.mood) {
+                        btn.className = 'mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-roseAccent bg-blush text-roseDeep font-semibold transition cursor-pointer';
+                    } else {
+                        btn.className = 'mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-borderSoft bg-beige text-muted transition cursor-pointer';
+                    }
+                });
+
+                // 3. Стресс
+                const stressInput = document.getElementById('stressRangeInput');
+                stressInput.value = formState.stress;
+                const stressBadge = document.getElementById('stressLevelBadge');
+                let stressText = 'Низкий';
+                let stressClass = 'bg-sageSoft text-sage';
+                if (formState.stress >= 4 && formState.stress <= 6) {
+                    stressText = 'Умеренный';
+                    stressClass = 'bg-peachSoft text-peach';
+                } else if (formState.stress >= 7) {
+                    stressText = 'Высокий';
+                    stressClass = 'bg-blush text-roseDeep';
+                }
+                stressBadge.textContent = `${formState.stress} / 10 • ${stressText}`;
+                stressBadge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full tabular-nums ${stressClass}`;
+
+                document.querySelectorAll('.stress-reason-chip').forEach((chip) => {
+                    const r = chip.getAttribute('data-reason');
+                    if (r === formState.stressReason) {
+                        chip.className = 'stress-reason-chip px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-peachSoft border border-peach text-peach transition cursor-pointer';
+                    } else {
+                        chip.className = 'stress-reason-chip px-2.5 py-1 rounded-xl text-[11px] font-medium bg-beige border border-borderSoft text-muted transition cursor-pointer';
+                    }
+                });
+
+                // 4. Слёзы
+                const criedNo = document.getElementById('criedNoBtn');
+                const criedYes = document.getElementById('criedYesBtn');
+                const criedBox = document.getElementById('criedDetailsBox');
+
+                if (formState.cried) {
+                    criedYes.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-lavender text-white shadow-sm transition cursor-pointer';
+                    criedNo.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-muted transition cursor-pointer';
+                    criedBox.classList.remove('hidden');
+                } else {
+                    criedNo.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-surface text-ink shadow-sm transition cursor-pointer';
+                    criedYes.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-muted transition cursor-pointer';
+                    criedBox.classList.add('hidden');
+                }
+
+                const reliefYes = document.getElementById('cryReliefYesBtn');
+                const reliefNo = document.getElementById('cryReliefNoBtn');
+                if (formState.cryRelief) {
+                    reliefYes.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-lavender text-white transition cursor-pointer';
+                    reliefNo.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted transition cursor-pointer';
+                } else {
+                    reliefNo.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ink text-white transition cursor-pointer';
+                    reliefYes.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted transition cursor-pointer';
+                }
+
+                // 5. Симптомы
+                renderSymptomsChips();
+            }
+
+            // Загрузка существующей записи при выборе даты в форме
+            function loadEntryIntoFormForDate(dateKey) {
+                const existing = appData.entries.find((e) => e.dateKey === dateKey);
+                const badge = document.getElementById('checkinSavedBadge');
+
+                if (existing) {
+                    badge.classList.remove('hidden');
+                    formState.sugarStatus = existing.sugarStatus || 'clean';
+                    formState.mood = existing.mood || 3;
+                    formState.stress = existing.stress || 4;
+                    formState.stressReason = existing.stressReason || '';
+                    formState.cried = Boolean(existing.cried);
+                    formState.cryRelief = existing.cryRelief !== undefined ? Boolean(existing.cryRelief) : true;
+                    formState.symptoms = Array.isArray(existing.symptoms) ? [...existing.symptoms] : [];
+
+                    document.getElementById('slipFoodInput').value = existing.slipFood || '';
+                    if (existing.slipTrigger) document.getElementById('slipTriggerSelect').value = existing.slipTrigger;
+                    if (existing.cryIntensity) document.getElementById('cryIntensitySelect').value = existing.cryIntensity;
+                    if (existing.cryContext) document.getElementById('cryContextSelect').value = existing.cryContext;
+                    document.getElementById('dayNoteInput').value = existing.note || '';
+                } else {
+                    badge.classList.add('hidden');
+                    formState = {
+                        sugarStatus: 'clean',
+                        mood: 3,
+                        stress: 4,
+                        stressReason: '',
+                        cried: false,
+                        cryRelief: true,
+                        symptoms: []
+                    };
+                    document.getElementById('slipFoodInput').value = '';
+                    document.getElementById('dayNoteInput').value = '';
+                }
+                syncCheckinFormUI();
+            }
+
+            /* =====================================================================
+               РАЗДЕЛ 2: SOS (ДЫХАНИЕ 4-4-6, СОСТОЯНИЯ, ЗАМЕНЫ И ПОДДЕРЖКА)
+               ===================================================================== */
+            function renderBreathTimer() {
+                const mins = String(Math.floor(breathRemaining / 60)).padStart(2, '0');
+                const secs = String(breathRemaining % 60).padStart(2, '0');
+                document.getElementById('breathTimerText').textContent = `${mins}:${secs}`;
+
+                const orb = document.getElementById('breathOrb');
+                const phaseLabel = document.getElementById('breathPhaseLabel');
+                const instruction = document.getElementById('breathInstruction');
+                const toggleBtn = document.getElementById('toggleBreathBtn');
+
+                if (!breathIsRunning && breathRemaining === BREATH_TOTAL_SECONDS) {
+                    orb.style.transform = 'scale(1)';
+                    phaseLabel.textContent = 'Готово';
+                    instruction.textContent = 'Ритм 4-4-6: вдох 4 сек, спокойная задержка 4 сек, длинный выдох 6 сек.';
+                    toggleBtn.textContent = 'Начать 2 минуты';
+                } else if (breathIsRunning) {
+                    const elapsed = BREATH_TOTAL_SECONDS - breathRemaining;
+                    const step = elapsed % 14; // 4с вдох + 4с задержка + 6с выдох = 14с цикл
+                    if (step < 4) {
+                        orb.style.transform = 'scale(1.22)';
+                        phaseLabel.textContent = 'Вдох (4с)';
+                        instruction.textContent = 'Медленный мягкий вдох через нос...';
+                    } else if (step < 8) {
+                        orb.style.transform = 'scale(1.22)';
+                        phaseLabel.textContent = 'Пауза (4с)';
+                        instruction.textContent = 'Спокойная задержка, плечи опущены...';
+                    } else {
+                        orb.style.transform = 'scale(0.92)';
+                        phaseLabel.textContent = 'Выдох (6с)';
+                        instruction.textContent = 'Длинный плавный выдох — отпускаем напряжение...';
+                    }
+                    toggleBtn.textContent = 'Пауза';
+                } else if (breathRemaining > 0) {
+                    orb.style.transform = 'scale(1)';
+                    phaseLabel.textContent = 'На паузе';
+                    instruction.textContent = 'Нажмите «Продолжить», когда будете готовы.';
+                    toggleBtn.textContent = 'Продолжить';
+                } else {
+                    orb.style.transform = 'scale(1)';
+                    phaseLabel.textContent = 'Завершено';
+                    instruction.textContent = '2 минуты завершены. Прислушайтесь к своему телу сейчас.';
+                    toggleBtn.textContent = 'Повторить';
+                }
+            }
+
+            function toggleBreathTimer() {
+                if (breathIsRunning) {
+                    clearInterval(breathInterval);
+                    breathIsRunning = false;
+                    renderBreathTimer();
+                    return;
+                }
+                if (breathRemaining <= 0) breathRemaining = BREATH_TOTAL_SECONDS;
+                breathIsRunning = true;
+                renderBreathTimer();
+
+                breathInterval = setInterval(() => {
+                    breathRemaining -= 1;
+                    if (breathRemaining <= 0) {
+                        breathRemaining = 0;
+                        clearInterval(breathInterval);
+                        breathIsRunning = false;
+                        renderBreathTimer();
+                        showToast('2-минутная дыхательная пауза завершена.');
+                        return;
+                    }
+                    renderBreathTimer();
+                }, 1000);
+            }
+
+            function resetBreathTimer() {
+                clearInterval(breathInterval);
+                breathIsRunning = false;
+                breathRemaining = BREATH_TOTAL_SECONDS;
+                renderBreathTimer();
+            }
+
+            function renderAlternativesList() {
+                const container = document.getElementById('alternativesCardsGrid');
+                const list = activeAltFilter === 'all'
+                    ? ALTERNATIVES_DATA
+                    : ALTERNATIVES_DATA.filter((item) => item.category === activeAltFilter);
+
+                container.innerHTML = list.map((item) => `
+                    <div class="bg-beige border border-borderSoft rounded-xl p-3">
+                        <div class="text-xs font-semibold text-ink">${escapeHtml(item.title)}</div>
+                        <div class="text-[11px] text-muted mt-0.5 leading-relaxed">${escapeHtml(item.desc)}</div>
+                    </div>
+                `).join('');
+            }
+
+            /* =====================================================================
+               РАЗДЕЛ 3: ДНЕВНИК (КАЛЕНДАРЬ, ГРАФИК, ВЗАИМОСВЯЗИ И ЛЕНТА)
+               ===================================================================== */
+            function renderCalendar() {
+                const year = calendarViewDate.getFullYear();
+                const month = calendarViewDate.getMonth();
+
+                document.getElementById('calendarMonthLabel').textContent = calendarViewDate.toLocaleDateString('ru-RU', {
+                    month: 'long',
+                    year: 'numeric'
+                });
+
+                const entryByDate = {};
+                appData.entries.forEach((e) => {
+                    entryByDate[e.dateKey] = e;
+                });
+
+                const firstDay = new Date(year, month, 1);
+                const startWeekday = (firstDay.getDay() + 6) % 7;
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const todayKey = getDateKey(new Date());
+
+                let html = '';
+                for (let i = 0; i < startWeekday; i++) {
+                    html += '<div class="h-9"></div>';
+                }
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    const entry = entryByDate[dateKey];
+                    const isToday = dateKey === todayKey;
+                    const isSelected = dateKey === selectedDiaryDateKey;
+
+                    let cellStyle = 'bg-beige/70 text-ink';
+                    let dotHtml = '';
+
+                    if (entry) {
+                        if (calendarMode === 'sugar') {
+                            if (entry.sugarStatus === 'clean') {
+                                cellStyle = 'bg-sage text-white font-semibold';
+                            } else {
+                                cellStyle = 'bg-roseDeep text-white font-semibold';
+                            }
+                        } else if (calendarMode === 'mood') {
+                            cellStyle = `${MOOD_META[entry.mood]?.bg || 'bg-beige text-ink'} font-semibold`;
+                        } else if (calendarMode === 'stress') {
+                            if (entry.stress >= 7) {
+                                cellStyle = 'bg-peach text-white font-semibold';
+                            } else if (entry.stress >= 4) {
+                                cellStyle = 'bg-peachSoft text-peach font-semibold';
+                            } else {
+                                cellStyle = 'bg-sageSoft text-sage font-semibold';
+                            }
+                            if (entry.cried) {
+                                dotHtml = '<span class="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-lavender"></span>';
+                            }
+                        }
+                    }
+
+                    const ringClass = isSelected
+                        ? 'ring-2 ring-ink ring-offset-1'
+                        : isToday
+                            ? 'ring-2 ring-roseAccent ring-offset-1'
+                            : '';
+
+                    html += `
+                        <button type="button" data-cal-date="${dateKey}" class="relative h-9 rounded-xl text-xs flex items-center justify-center transition cursor-pointer ${cellStyle} ${ringClass}">
+                            <span>${d}</span>
+                            ${dotHtml}
+                        </button>
+                    `;
+                }
+
+                const grid = document.getElementById('calendarGrid');
+                grid.innerHTML = html;
+
+                grid.querySelectorAll('[data-cal-date]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const clickedKey = btn.getAttribute('data-cal-date');
+                        selectedDiaryDateKey = selectedDiaryDateKey === clickedKey ? null : clickedKey;
+                        renderCalendar();
+                        renderDiaryFeed();
+                    });
+                });
+
+                // Обновление легенды под выбранный режим
+                const legend = document.getElementById('calendarLegend');
+                if (calendarMode === 'sugar') {
+                    legend.innerHTML = `
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sage"></span> Без сладкого</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-roseDeep"></span> Срыв</span>
+                    `;
+                } else if (calendarMode === 'mood') {
+                    legend.innerHTML = `
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blush border border-roseAccent"></span> Тяжело</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-lavenderSoft"></span> Грустно</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-peachSoft"></span> Норм</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sage"></span> Отлично</span>
+                    `;
+                } else {
+                    legend.innerHTML = `
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sageSoft"></span> Низкий стресс</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-peach"></span> Высокий стресс</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-lavender"></span> Были слёзы</span>
+                    `;
+                }
+            }
+
+            function renderAnalyticsAndChart() {
+                const container = document.getElementById('trendChartContainer');
+                const daysCount = chartDaysRange;
+                const entryMap = {};
+                appData.entries.forEach((e) => { entryMap[e.dateKey] = e; });
+
+                // Собираем последние N дней по порядку слева направо
+                const points = [];
+                const now = new Date();
+                for (let i = daysCount - 1; i >= 0; i--) {
+                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+                    const key = getDateKey(d);
+                    points.push({
+                        dateKey: key,
+                        label: formatShortDate(key),
+                        entry: entryMap[key] || null
+                    });
+                }
+
+                const width = 380;
+                const height = 135;
+                const padLeft = 18;
+                const padRight = 18;
+                const padTop = 18;
+                const padBottom = 24;
+                const plotW = width - padLeft - padRight;
+                const plotH = height - padTop - padBottom;
+
+                const stepX = points.length > 1 ? plotW / (points.length - 1) : plotW;
+
+                let moodPath = '';
+                let stressPath = '';
+                let dotsHtml = '';
+                let labelsHtml = '';
+
+                points.forEach((pt, idx) => {
+                    const x = padLeft + idx * stepX;
+
+                    // Подписи дат по оси X (для 14 дней показываем через один)
+                    if (daysCount === 7 || idx % 2 === 0 || idx === points.length - 1) {
+                        labelsHtml += `<text x="${x}" y="${height - 5}" text-anchor="middle" font-size="9" fill="#7A706D">${pt.label}</text>`;
+                    }
+
+                    if (pt.entry) {
+                        // Настроение (1..5) приводим к шкале 0..1
+                        const normMood = (pt.entry.mood - 1) / 4;
+                        const yMood = padTop + plotH - normMood * plotH;
+
+                        // Стресс (1..10) приводим к шкале 0..1
+                        const normStress = (pt.entry.stress - 1) / 9;
+                        const yStress = padTop + plotH - normStress * plotH;
+
+                        moodPath += `${moodPath === '' ? 'M' : 'L'} ${x.toFixed(1)} ${yMood.toFixed(1)} `;
+                        stressPath += `${stressPath === '' ? 'M' : 'L'} ${x.toFixed(1)} ${yStress.toFixed(1)} `;
+
+                        dotsHtml += `<circle cx="${x.toFixed(1)}" cy="${yMood.toFixed(1)}" r="3.5" fill="#D97B93" stroke="#FFFFFF" stroke-width="1.2" />`;
+                        dotsHtml += `<circle cx="${x.toFixed(1)}" cy="${yStress.toFixed(1)}" r="3.5" fill="#D98A6C" stroke="#FFFFFF" stroke-width="1.2" />`;
+
+                        // Маркер слёз сверху
+                        if (pt.entry.cried) {
+                            dotsHtml += `<circle cx="${x.toFixed(1)}" cy="7" r="3" fill="#7E8CE0" />`;
+                        }
+                    }
+                });
+
+                container.innerHTML = `
+                    <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+                        <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="#EBDAD7" stroke-dasharray="3 3" stroke-width="1" />
+                        <line x1="${padLeft}" y1="${padTop + plotH / 2}" x2="${width - padRight}" y2="${padTop + plotH / 2}" stroke="#EBDAD7" stroke-dasharray="3 3" stroke-width="1" />
+                        <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="#EBDAD7" stroke-width="1" />
+                        ${stressPath ? `<path d="${stressPath}" fill="none" stroke="#D98A6C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+                        ${moodPath ? `<path d="${moodPath}" fill="none" stroke="#D97B93" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+                        ${dotsHtml}
+                        ${labelsHtml}
+                    </svg>
+                `;
+
+                // Расчёт взаимосвязей на основе всех записей
+                const insightsBox = document.getElementById('correlationsInsights');
+                if (appData.entries.length === 0) {
+                    insightsBox.innerHTML = '<div class="text-muted">Добавьте первые записи, чтобы увидеть анализ взаимосвязей.</div>';
+                    return;
+                }
+
+                const slips = appData.entries.filter((e) => e.sugarStatus === 'slip');
+                const cleanDays = appData.entries.filter((e) => e.sugarStatus === 'clean');
+                const cryingDays = appData.entries.filter((e) => e.cried);
+
+                const avgStressSlip = slips.length
+                    ? (slips.reduce((acc, e) => acc + e.stress, 0) / slips.length).toFixed(1)
+                    : null;
+                const avgStressClean = cleanDays.length
+                    ? (cleanDays.reduce((acc, e) => acc + e.stress, 0) / cleanDays.length).toFixed(1)
+                    : null;
+
+                const avgMoodClean = cleanDays.length
+                    ? (cleanDays.reduce((acc, e) => acc + e.mood, 0) / cleanDays.length).toFixed(1)
+                    : null;
+
+                let insightsHtml = '';
+
+                if (avgStressSlip && avgStressClean) {
+                    insightsHtml += `
+                        <div class="bg-peachSoft/75 border border-[#F2DDD3] rounded-xl p-3 text-ink">
+                            <span class="font-semibold">Связь стресса и сладкого:</span> в дни срывов средний уровень стресса составляет <span class="font-bold text-peach">${avgStressSlip}/10</span> против <span class="font-bold text-sage">${avgStressClean}/10</span> в дни без сладкого.
+                        </div>
+                    `;
+                } else if (avgMoodClean) {
+                    insightsHtml += `
+                        <div class="bg-sageSoft/75 border border-[#D4E7D9] rounded-xl p-3 text-ink">
+                            <span class="font-semibold">Фон в чистые дни:</span> среднее настроение без сладкого — <span class="font-bold text-sage">${avgMoodClean} из 5</span>.
+                        </div>
+                    `;
+                }
+
+                if (cryingDays.length > 0) {
+                    const reliefCount = cryingDays.filter((e) => e.cryRelief).length;
+                    const topCryContext = cryingDays[0].cryContext || 'усталость';
+                    insightsHtml += `
+                        <div class="bg-lavenderSoft/80 border border-[#DCE0F7] rounded-xl p-3 text-ink">
+                            <span class="font-semibold">Эмоциональная разрядка:</span> слёзы отмечены в <span class="font-bold text-lavender">${cryingDays.length} дн.</span> (частый контекст: ${escapeHtml(topCryContext.toLowerCase())}). В ${reliefCount} из ${cryingDays.length} случаев после слёз становилось легче.
+                        </div>
+                    `;
+                }
+
+                insightsBox.innerHTML = insightsHtml || '<div class="text-muted">Продолжайте вести дневник для более точной статистики.</div>';
+            }
+
+            function renderDiaryFeed() {
+                const listEl = document.getElementById('historyList');
+                const filterLabel = document.getElementById('selectedDateFilterLabel');
+                const clearBtn = document.getElementById('clearDateFilterBtn');
+
+                let entriesToShow = [...appData.entries].sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+
+                if (selectedDiaryDateKey) {
+                    entriesToShow = entriesToShow.filter((e) => e.dateKey === selectedDiaryDateKey);
+                    filterLabel.textContent = `Выбрана дата: ${formatReadableDate(selectedDiaryDateKey)}`;
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    filterLabel.textContent = `Всего записей: ${entriesToShow.length}`;
+                    clearBtn.classList.add('hidden');
+                }
+
+                if (entriesToShow.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="text-center py-6 px-4 bg-beige/70 border border-dashed border-borderSoft rounded-2xl text-xs text-muted">
+                            За выбранный период записей нет. Вы можете добавить запись на вкладке «Сегодня».
+                        </div>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = entriesToShow.map((entry) => {
+                    const isClean = entry.sugarStatus === 'clean';
+                    const moodInfo = MOOD_META[entry.mood] || MOOD_META[3];
+
+                    const symptomsHtml = Array.isArray(entry.symptoms) && entry.symptoms.length > 0
+                        ? `<div class="flex flex-wrap gap-1 pt-1">
+                            ${entry.symptoms.map((s) => `<span class="text-[10px] bg-surface border border-borderSoft text-muted px-2 py-0.5 rounded-lg">${escapeHtml(s)}</span>`).join('')}
+                           </div>`
+                        : '';
+
+                    return `
+                        <article class="bg-beige/85 border border-borderSoft rounded-2xl p-3.5 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs font-bold text-ink">${formatReadableDate(entry.dateKey)}</span>
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isClean ? 'bg-sageSoft text-sage' : 'bg-blush text-roseDeep'}">
+                                        ${isClean ? 'Без сладкого' : 'Срыв'}
+                                    </span>
+                                    ${entry.cried ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-lavenderSoft text-lavender">Слёзы</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" data-edit-date="${entry.dateKey}" class="text-[11px] font-medium text-roseDeep hover:underline px-1.5 py-0.5 cursor-pointer">
+                                        Изменить
+                                    </button>
+                                    <button type="button" data-delete-id="${escapeHtml(entry.id)}" class="text-[11px] text-muted hover:text-roseDeep px-1.5 py-0.5 cursor-pointer">
+                                        Удалить
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 text-[11px]">
+                                <span class="px-2 py-0.5 rounded-lg ${moodInfo.bg} font-medium">Настроение: ${moodInfo.label}</span>
+                                <span class="px-2 py-0.5 rounded-lg bg-peachSoft text-peach font-medium">Стресс: ${entry.stress}/10${entry.stressReason ? ` (${escapeHtml(entry.stressReason)})` : ''}</span>
+                            </div>
+
+                            ${!isClean && (entry.slipFood || entry.slipTrigger) ? `
+                                <div class="text-xs text-ink bg-surface/80 border border-borderSoft rounded-xl p-2">
+                                    ${entry.slipFood ? `<div><span class="text-muted">Что съела:</span> ${escapeHtml(entry.slipFood)}</div>` : ''}
+                                    ${entry.slipTrigger ? `<div><span class="text-muted">Триггер:</span> ${escapeHtml(entry.slipTrigger)}</div>` : ''}
+                                </div>
+                            ` : ''}
+
+                            ${entry.cried ? `
+                                <div class="text-xs text-ink bg-lavenderSoft/60 border border-[#DCE0F7] rounded-xl p-2">
+                                    <span class="font-medium text-lavender">${escapeHtml(entry.cryIntensity)}</span> • ${escapeHtml(entry.cryContext)} (${entry.cryRelief ? 'стало легче' : 'легче не стало'})
+                                </div>
+                            ` : ''}
+
+                            ${symptomsHtml}
+
+                            ${entry.note ? `<p class="text-xs text-ink leading-relaxed pt-0.5">${escapeHtml(entry.note)}</p>` : ''}
+                        </article>
+                    `;
+                }).join('');
+
+                // Редактирование записи (переход на вкладку «Сегодня» с загрузкой даты)
+                listEl.querySelectorAll('[data-edit-date]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const dateKey = btn.getAttribute('data-edit-date');
+                        document.getElementById('checkinDateInput').value = dateKey;
+                        loadEntryIntoFormForDate(dateKey);
+                        switchTab('today');
+                        showToast(`Загружена запись за ${formatReadableDate(dateKey)}`);
+                    });
+                });
+
+                // Удаление записи
+                listEl.querySelectorAll('[data-delete-id]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-delete-id');
+                        appData.entries = appData.entries.filter((e) => e.id !== id);
+                        saveData();
+                        renderCalendar();
+                        renderAnalyticsAndChart();
+                        renderDiaryFeed();
+                        loadEntryIntoFormForDate(document.getElementById('checkinDateInput').value);
+                        showToast('Запись удалена.');
+                    });
+                });
+            }
+
+            /* =====================================================================
+               РАЗДЕЛ 4: ГИД И ПРОФИЛЬ
+               ===================================================================== */
+            function renderBodyMilestones() {
+                const elapsedDays = Math.floor(Math.max(0, Date.now() - appData.startTime) / (1000 * 60 * 60 * 24));
+                const container = document.getElementById('bodyMilestonesList');
+
+                container.innerHTML = BODY_MILESTONES.map((m) => {
+                    const reached = elapsedDays >= m.days;
+                    return `
+                        <div class="rounded-2xl p-3.5 border ${reached ? 'bg-sageSoft/75 border-sage/30' : 'bg-beige border-borderSoft'}">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-semibold ${reached ? 'text-sage' : 'text-roseDeep'}">${m.label}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${reached ? 'bg-sage text-white' : 'bg-surface text-muted border border-borderSoft'}">
+                                    ${reached ? 'Достигнуто' : `Осталось ${m.days - elapsedDays} дн.`}
+                                </span>
+                            </div>
+                            <div class="text-xs font-semibold text-ink">${m.title}</div>
+                            <p class="text-[11px] text-muted mt-1 leading-relaxed">${m.desc}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            /* =====================================================================
+               ИНИЦИАЛИЗАЦИЯ И ПРИВЯЗКА ВСЕХ СОБЫТИЙ
+               ===================================================================== */
+            function initApp() {
+                const todayKey = getDateKey(new Date());
+                document.getElementById('headerDateBadge').textContent = new Date().toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'short'
+                });
+
+                // Нижняя панель навигации
+                document.querySelectorAll('.tab-item').forEach((btn) => {
+                    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+                });
+
+                // Редактирование даты старта таймера
+                const editStartDrawer = document.getElementById('editStartDrawer');
+                const startDateInput = document.getElementById('startDateInput');
+                startDateInput.value = toLocalDateTimeInput(appData.startTime);
+
+                document.getElementById('toggleEditStartBtn').addEventListener('click', () => {
+                    editStartDrawer.classList.toggle('hidden');
+                });
+
+                document.getElementById('applyStartDateBtn').addEventListener('click', () => {
+                    const parsed = new Date(startDateInput.value).getTime();
+                    if (Number.isNaN(parsed) || parsed > Date.now()) {
+                        showToast('Укажите корректную дату в прошлом или настоящем.');
+                        return;
+                    }
+                    appData.startTime = parsed;
+                    saveData();
+                    updateTodayTimerAndStats();
+                    editStartDrawer.classList.add('hidden');
+                    showToast('Дата старта обновлена.');
+                });
+
+                // Дата чек-ина
+                const checkinDateInput = document.getElementById('checkinDateInput');
+                checkinDateInput.value = todayKey;
+                checkinDateInput.max = todayKey;
+                checkinDateInput.addEventListener('change', () => {
+                    if (checkinDateInput.value) {
+                        loadEntryIntoFormForDate(checkinDateInput.value);
+                    }
+                });
+
+                // Переключатели в форме чек-ина
+                document.getElementById('sugarCleanBtn').addEventListener('click', () => {
+                    formState.sugarStatus = 'clean';
+                    syncCheckinFormUI();
+                });
+                document.getElementById('sugarSlipBtn').addEventListener('click', () => {
+                    formState.sugarStatus = 'slip';
+                    syncCheckinFormUI();
+                });
+
+                document.querySelectorAll('.mood-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        formState.mood = Number(btn.getAttribute('data-mood'));
+                        syncCheckinFormUI();
+                    });
+                });
+
+                document.getElementById('stressRangeInput').addEventListener('input', (e) => {
+                    formState.stress = Number(e.target.value);
+                    syncCheckinFormUI();
+                });
+
+                document.querySelectorAll('.stress-reason-chip').forEach((chip) => {
+                    chip.addEventListener('click', () => {
+                        const r = chip.getAttribute('data-reason');
+                        formState.stressReason = formState.stressReason === r ? '' : r;
+                        syncCheckinFormUI();
+                    });
+                });
+
+                document.getElementById('criedNoBtn').addEventListener('click', () => {
+                    formState.cried = false;
+                    syncCheckinFormUI();
+                });
+                document.getElementById('criedYesBtn').addEventListener('click', () => {
+                    formState.cried = true;
+                    syncCheckinFormUI();
+                });
+                document.getElementById('cryReliefYesBtn').addEventListener('click', () => {
+                    formState.cryRelief = true;
+                    syncCheckinFormUI();
+                });
+                document.getElementById('cryReliefNoBtn').addEventListener('click', () => {
+                    formState.cryRelief = false;
+                    syncCheckinFormUI();
+                });
+
+                // Сохранение чек-ина (создание или обновление записи за выбранную дату)
+                document.getElementById('checkinForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const dateKey = checkinDateInput.value || todayKey;
+                    const isSlip = formState.sugarStatus === 'slip';
+
+                    if (isSlip && dateKey === todayKey && document.getElementById('resetTimerOnSlip').checked) {
+                        appData.startTime = Date.now();
+                        startDateInput.value = toLocalDateTimeInput(appData.startTime);
+                    }
+
+                    const newEntry = {
+                        id: `entry_${dateKey}`,
+                        dateKey,
+                        timestamp: Date.now(),
+                        sugarStatus: formState.sugarStatus,
+                        slipFood: isSlip ? document.getElementById('slipFoodInput').value.trim() : '',
+                        slipTrigger: isSlip ? document.getElementById('slipTriggerSelect').value : '',
+                        mood: formState.mood,
+                        stress: formState.stress,
+                        stressReason: formState.stressReason,
+                        cried: formState.cried,
+                        cryIntensity: formState.cried ? document.getElementById('cryIntensitySelect').value : '',
+                        cryContext: formState.cried ? document.getElementById('cryContextSelect').value : '',
+                        cryRelief: formState.cried ? formState.cryRelief : false,
+                        symptoms: [...formState.symptoms],
+                        note: document.getElementById('dayNoteInput').value.trim()
+                    };
+
+                    // Заменяем запись за эту же дату, если она уже была
+                    const existingIdx = appData.entries.findIndex((item) => item.dateKey === dateKey);
+                    if (existingIdx !== -1) {
+                        appData.entries[existingIdx] = newEntry;
+                    } else {
+                        appData.entries.unshift(newEntry);
+                    }
+
+                    saveData();
+                    updateTodayTimerAndStats();
+                    loadEntryIntoFormForDate(dateKey);
+                    showToast(`Чек-ин за ${formatReadableDate(dateKey)} сохранён.`);
+                });
+
+                // Вкладка SOS: режимы и дыхание
+                const sosSugarBtn = document.getElementById('sosModeSugarBtn');
+                const sosEmotionBtn = document.getElementById('sosModeEmotionBtn');
+                const sugarAltSec = document.getElementById('sosSugarAlternativesSection');
+                const emotionCareSec = document.getElementById('sosEmotionCareSection');
+
+                sosSugarBtn.addEventListener('click', () => {
+                    sosSugarBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer bg-surface text-roseDeep shadow-sm';
+                    sosEmotionBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer text-muted hover:text-ink';
+                    sugarAltSec.classList.remove('hidden');
+                    emotionCareSec.classList.add('hidden');
+                });
+
+                sosEmotionBtn.addEventListener('click', () => {
+                    sosEmotionBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer bg-surface text-lavender shadow-sm';
+                    sosSugarBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer text-muted hover:text-ink';
+                    emotionCareSec.classList.remove('hidden');
+                    sugarAltSec.classList.add('hidden');
+                });
+
+                document.getElementById('toggleBreathBtn').addEventListener('click', toggleBreathTimer);
+                document.getElementById('resetBreathBtn').addEventListener('click', resetBreathTimer);
+
+                document.querySelectorAll('.sos-state-chip').forEach((chip) => {
+                    chip.addEventListener('click', () => {
+                        document.querySelectorAll('.sos-state-chip').forEach((c) => {
+                            c.className = 'sos-state-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-ink border border-borderSoft transition cursor-pointer';
+                        });
+                        chip.className = 'sos-state-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-roseAccent text-white border border-roseAccent transition cursor-pointer';
+                        const key = chip.getAttribute('data-sos-state');
+                        if (SOS_ADVICE_MAP[key]) {
+                            document.getElementById('sosAdviceTitle').textContent = SOS_ADVICE_MAP[key].title;
+                            document.getElementById('sosAdviceText').textContent = SOS_ADVICE_MAP[key].text;
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.alt-filter-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        activeAltFilter = btn.getAttribute('data-filter');
+                        document.querySelectorAll('.alt-filter-btn').forEach((b) => {
+                            b.className = 'alt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-beige text-muted hover:text-ink shrink-0 cursor-pointer';
+                        });
+                        btn.className = 'alt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-roseAccent text-white shrink-0 cursor-pointer';
+                        renderAlternativesList();
+                    });
+                });
+
+                // Вкладка Дневник: календарь и графики
+                document.getElementById('prevMonthBtn').addEventListener('click', () => {
+                    calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1);
+                    renderCalendar();
+                });
+                document.getElementById('nextMonthBtn').addEventListener('click', () => {
+                    calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1, 1);
+                    renderCalendar();
+                });
+
+                document.querySelectorAll('.cal-mode-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        calendarMode = btn.getAttribute('data-cal-mode');
+                        document.querySelectorAll('.cal-mode-btn').forEach((b) => {
+                            b.className = 'cal-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-muted transition cursor-pointer';
+                        });
+                        btn.className = 'cal-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-surface text-ink shadow-sm transition cursor-pointer';
+                        renderCalendar();
+                    });
+                });
+
+                document.querySelectorAll('.chart-days-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        chartDaysRange = Number(btn.getAttribute('data-chart-days'));
+                        document.querySelectorAll('.chart-days-btn').forEach((b) => {
+                            b.className = 'chart-days-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-muted cursor-pointer';
+                        });
+                        btn.className = 'chart-days-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface text-ink shadow-sm cursor-pointer';
+                        renderAnalyticsAndChart();
+                    });
+                });
+
+                document.getElementById('clearDateFilterBtn').addEventListener('click', () => {
+                    selectedDiaryDateKey = null;
+                    renderCalendar();
+                    renderDiaryFeed();
+                });
+
+                // Вкладка Профиль: настройки, экспорт JSON и сброс
+                const sugarInput = document.getElementById('dailySugarGramsInput');
+                const moneyInput = document.getElementById('dailyMoneyRubInput');
+                sugarInput.value = appData.settings.dailySugarGrams;
+                moneyInput.value = appData.settings.dailyMoneyRub;
+
+                document.getElementById('settingsForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    appData.settings.dailySugarGrams = Math.max(0, Number(sugarInput.value) || 0);
+                    appData.settings.dailyMoneyRub = Math.max(0, Number(moneyInput.value) || 0);
+                    saveData();
+                    updateTodayTimerAndStats();
+                    showToast('Настройки сохранены.');
+                });
+
+                document.getElementById('exportJsonBtn').addEventListener('click', () => {
+                    const jsonStr = JSON.stringify(appData, null, 2);
+                    const tempArea = document.createElement('textarea');
+                    tempArea.value = jsonStr;
+                    tempArea.style.position = 'fixed';
+                    tempArea.style.opacity = '0';
+                    document.body.appendChild(tempArea);
+                    tempArea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('Данные в формате JSON скопированы в буфер.');
+                    } catch (err) {
+                        showToast('Не удалось скопировать данные.');
+                    }
+                    document.body.removeChild(tempArea);
+                });
+
+                const resetBox = document.getElementById('fullResetConfirmBox');
+                document.getElementById('openFullResetBtn').addEventListener('click', () => resetBox.classList.remove('hidden'));
+                document.getElementById('cancelFullResetBtn').addEventListener('click', () => resetBox.classList.add('hidden'));
+                document.getElementById('confirmFullResetBtn').addEventListener('click', () => {
+                    appData = {
+                        startTime: Date.now(),
+                        bestStreakDays: 0,
+                        settings: {
+                            dailySugarGrams: appData.settings.dailySugarGrams,
+                            dailyMoneyRub: appData.settings.dailyMoneyRub
+                        },
+                        entries: []
+                    };
+                    saveData();
+                    startDateInput.value = toLocalDateTimeInput(appData.startTime);
+                    resetBox.classList.add('hidden');
+                    updateTodayTimerAndStats();
+                    loadEntryIntoFormForDate(checkinDateInput.value);
+                    renderCalendar();
+                    renderAnalyticsAndChart();
+                    renderDiaryFeed();
+                    renderBodyMilestones();
+                    showToast('Все данные очищены, отсчёт начат с нуля.');
+                });
+
+                // Первичная отрисовка
+                updateTodayTimerAndStats();
+                loadEntryIntoFormForDate(todayKey);
+                renderBreathTimer();
+                renderAlternativesList();
+                renderCalendar();
+                renderAnalyticsAndChart();
+                renderDiaryFeed();
+                renderBodyMilestones();
+
+                setInterval(updateTodayTimerAndStats, 1000);
+            }
+
+            window.addEventListener('DOMContentLoaded', initApp);
+        })();
+    </script>
+</body>
+</html>
